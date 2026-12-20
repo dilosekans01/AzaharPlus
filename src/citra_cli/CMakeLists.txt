@@ -8,5 +8,5 @@ add_library(citra_cli STATIC EXCLUDE_FROM_ALL
 target_link_libraries(citra_cli PRIVATE citra_common citra_core)
 
 if (MSVC)
-    target_link_libraries(citra_cli PRIVATE getopt)
+    target_link_libraries(citra_cli PUBLIC getopt)
 endif()
