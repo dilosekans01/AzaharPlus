@@ -28,7 +28,7 @@ jobs:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_COMPILERCHECK: content
       CCACHE_SLOPPINESS: time_macros
-      CMAKE_PREFIX_PATH: C:/ffmpeg
+      CMAKE_PREFIX_PATH: "C:/ffmpeg;C:/deps"
     steps:
       - name: Use LF line endings
         run: git config --global core.autocrlf input
@@ -46,6 +46,19 @@ jobs:
         uses: ilammy/msvc-dev-cmd@v1
       - name: Install tools
         run: choco install ccache ninja ptime wget -y --no-progress
+      - name: Install Zlib development files
+        run: |
+          curl -L --fail --retry 3 -o zlib.tar.gz https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+          tar -xzf zlib.tar.gz
+          cmake -S zlib-1.3.1 -B zlib-build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DZLIB_BUILD_EXAMPLES=OFF
+          cmake --build zlib-build --target zlibstatic
+          mkdir -p /c/deps/include /c/deps/lib
+          cp zlib-1.3.1/zlib.h /c/deps/include/
+          cp zlib-build/zconf.h /c/deps/include/
+          cp zlib-build/zlibstatic.lib /c/deps/lib/zlib.lib
       - name: Install FFmpeg 7.1 development files
         shell: pwsh
         run: |
