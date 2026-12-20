@@ -432,8 +432,8 @@ if (ENABLE_OPENGL)
     add_subdirectory(glad EXCLUDE_FROM_ALL)
 endif()
 
-# Vulkan dependencies
-if (ENABLE_VULKAN)
+# SPIR-V translation dependencies (needed by Vulkan and Direct3D 11)
+if (ENABLE_VULKAN OR ENABLE_D3D11)
     # spirv-headers
     if(USE_SYSTEM_SPIRV_HEADERS)
         find_package(SPIRV-Headers REQUIRED)
@@ -476,6 +476,31 @@ if (ENABLE_VULKAN)
         add_subdirectory(glslang EXCLUDE_FROM_ALL)
     endif()
 
+endif()
+
+# Direct3D 11 dependencies
+if (ENABLE_D3D11)
+    add_library(spirv-cross STATIC
+        spirv-cross/spirv_cfg.cpp
+        spirv-cross/spirv_cross.cpp
+        spirv-cross/spirv_cross_parsed_ir.cpp
+        spirv-cross/spirv_cross_util.cpp
+        spirv-cross/spirv_glsl.cpp
+        spirv-cross/spirv_hlsl.cpp
+        spirv-cross/spirv_parser.cpp
+    )
+    target_include_directories(spirv-cross PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/spirv-cross
+        ${CMAKE_CURRENT_SOURCE_DIR}/spirv-cross/include
+    )
+    target_disable_warnings(spirv-cross)
+    if (TARGET SPIRV)
+        target_link_libraries(spirv-cross PRIVATE SPIRV)
+    endif()
+endif()
+
+# Vulkan dependencies
+if (ENABLE_VULKAN)
     # sirit
     add_subdirectory(sirit EXCLUDE_FROM_ALL)
 

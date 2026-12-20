@@ -5216,6 +5216,14 @@ void GMainWindow::OnExtractBundle() {
 
 #ifdef ENABLE_FFMPEG
 void GMainWindow::OnStartVideoDumping() {
+    if (Settings::values.graphics_api.GetValue() == Settings::GraphicsAPI::Direct3D11) {
+        QMessageBox::critical(
+            this, QStringLiteral("Azahar"),
+            tr("Video dumping is not yet supported when using the Direct3D 11 renderer."));
+        ui->action_Dump_Video->setChecked(false);
+        return;
+    }
+
     if (Settings::values.graphics_api.GetValue() == Settings::GraphicsAPI::Vulkan) {
         QMessageBox::critical(
             this, QStringLiteral("Azahar"),
@@ -5494,10 +5502,10 @@ void GMainWindow::UpdateVolumeUI() {
 
 void GMainWindow::UpdateAPIIndicator(bool update) {
     static std::array graphics_apis = {QStringLiteral("SOFTWARE"), QStringLiteral("OPENGL"),
-                                       QStringLiteral("VULKAN")};
+                                       QStringLiteral("VULKAN"), QStringLiteral("DIRECT3D11")};
 
     static std::array graphics_api_colors = {QStringLiteral("#3ae400"), QStringLiteral("#00ccdd"),
-                                             QStringLiteral("#91242a")};
+                                             QStringLiteral("#91242a"), QStringLiteral("#f28c28")};
 
     u32 api_index = static_cast<u32>(Settings::values.graphics_api.GetValue());
     if (update) {
@@ -5522,6 +5530,11 @@ void GMainWindow::UpdateAPIIndicator(bool update) {
             if (api_index == static_cast<u32>(Settings::GraphicsAPI::Vulkan)) {
                 api_index = (api_index + 1) % graphics_apis.size();
             }
+        }
+#endif
+#ifndef ENABLE_D3D11
+        if (api_index == static_cast<u32>(Settings::GraphicsAPI::Direct3D11)) {
+            api_index = (api_index + 1) % graphics_apis.size();
         }
 #endif
         Settings::values.graphics_api = static_cast<Settings::GraphicsAPI>(api_index);

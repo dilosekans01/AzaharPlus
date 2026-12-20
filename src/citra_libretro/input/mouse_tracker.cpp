@@ -80,6 +80,9 @@ MouseTracker::MouseTracker() {
     case Settings::GraphicsAPI::Software:
         cursor_renderer = std::make_unique<SoftwareCursorRenderer>();
         break;
+    case Settings::GraphicsAPI::Direct3D11:
+        cursor_renderer = std::make_unique<SoftwareCursorRenderer>();
+        break;
     }
 
     last_moved = std::chrono::steady_clock::time_point::min();

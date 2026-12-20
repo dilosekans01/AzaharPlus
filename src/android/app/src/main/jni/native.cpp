@@ -322,6 +322,8 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
             std::make_unique<EmuWindow_Android_Vulkan>(s_secondary_surface, vulkan_library, true);
         break;
 #endif
+    case Settings::GraphicsAPI::Direct3D11:
+        [[fallthrough]];
     default:
         LOG_CRITICAL(Frontend,
                      "Unknown or unsupported graphics API {}, falling back to available default",

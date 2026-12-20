@@ -6,6 +6,12 @@ on:
     tags: [ "*" ]
   pull_request:
     branches: [ master ]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag for the Windows build"
+        required: true
+        default: "dx11-preview"
 
 jobs:
   source:
@@ -193,8 +199,28 @@ jobs:
         uses: crazy-max/ghaction-chocolatey@v3
         with:
           args: install ptime wget
+      - name: Resolve release tag
+        id: release_tag
+        env:
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          TAG=""
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="$GITHUB_REF_NAME"
+          elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+          elif [ "$GITHUB_REF" = "refs/heads/AzaharPlus" ]; then
+            TAG="dx11-preview"
+          fi
+          if [ -n "$TAG" ]; then
+            if ! printf '%s' "$TAG" | grep -Eq '^[A-Za-z0-9._-]+$'; then
+              echo "Invalid release tag: $TAG" >&2
+              exit 1
+            fi
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          fi
       - name: Install NSIS
-        if: ${{ github.ref_type == 'tag' }}
+        if: ${{ steps.release_tag.outputs.tag != '' }}
         run: |
           wget https://download.sourceforge.net/project/nsis/NSIS%203/3.11/nsis-3.11-setup.exe -O D:/a/_temp/nsis-setup.exe
           ptime D:/a/_temp/nsis-setup.exe /S
@@ -204,10 +230,13 @@ jobs:
       - name: Build
         run: ./.ci/windows.sh
       - name: Generate installer
-        if: ${{ github.ref_type == 'tag' }}
+        if: ${{ steps.release_tag.outputs.tag != '' }}
+        env:
+          PRODUCT_VARIANT: ${{ matrix.target }}
+          PRODUCT_VERSION: ${{ steps.release_tag.outputs.tag }}
         run: |
           cd src\installer
-          "C:\Program Files (x86)\NSIS\makensis.exe" /DPRODUCT_VARIANT=${{ matrix.target }} /DPRODUCT_VERSION=${{ github.ref_name }} citra.nsi
+          "C:\Program Files (x86)\NSIS\makensis.exe" "/DPRODUCT_VARIANT=%PRODUCT_VARIANT%" "/DPRODUCT_VERSION=%PRODUCT_VERSION%" citra.nsi
           mkdir ..\..\artifacts 2> NUL
           move /y *.exe ..\..\artifacts\
         shell: cmd
@@ -290,3 +319,57 @@ jobs:
         with:
           name: docker
           path: artifacts/
+
+  release:
+    needs: windows
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref_type == 'tag' || github.ref == 'refs/heads/AzaharPlus')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Resolve release tag
+        id: release_tag
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          TAG=""
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="$GITHUB_REF_NAME"
+          elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="dx11-preview"
+          fi
+          if ! printf '%s' "$TAG" | grep -Eq '^[A-Za-z0-9._-]+$'; then
+            echo "Invalid release tag: $TAG" >&2
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Download Windows artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: windows-*
+          path: artifacts
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          TAG: ${{ steps.release_tag.outputs.tag }}
+        run: |
+          for required in artifacts/windows-msvc artifacts/windows-msys2; do
+            if [ ! -d "$required" ]; then
+              echo "Missing required Windows artifact directory: $required" >&2
+              exit 1
+            fi
+          done
+          mapfile -t files < <(find artifacts/windows-msvc artifacts/windows-msys2 -type f | sort)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No Windows build artifacts were produced." >&2
+            exit 1
+          fi
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "AzaharPlus $TAG" --notes "Windows build with Direct3D 11 support." --prerelease
+          fi
+          gh release upload "$TAG" "${files[@]}" --clobber
