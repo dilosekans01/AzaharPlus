@@ -570,6 +570,17 @@ bool retro_load_game(const struct retro_game_info* info) {
     emu_instance->emu_window->UpdateLayout();
     emu_instance->first_run_loop = true;
 
+    if (Settings::values.graphics_api.GetValue() == Settings::GraphicsAPI::Direct3D11) {
+        LOG_ERROR(Frontend, "Direct3D 11 is not supported in libretro, falling back");
+#ifdef ENABLE_VULKAN
+        Settings::values.graphics_api = Settings::GraphicsAPI::Vulkan;
+#elif defined(ENABLE_OPENGL)
+        Settings::values.graphics_api = Settings::GraphicsAPI::OpenGL;
+#else
+        Settings::values.graphics_api = Settings::GraphicsAPI::Software;
+#endif
+    }
+
     switch (Settings::values.graphics_api.GetValue()) {
     case Settings::GraphicsAPI::OpenGL: {
 #ifdef ENABLE_OPENGL
@@ -596,6 +607,8 @@ bool retro_load_game(const struct retro_game_info* info) {
 #endif
         break;
     }
+    case Settings::GraphicsAPI::Direct3D11:
+        break;
     case Settings::GraphicsAPI::Vulkan: {
         // These braces are required (not only for consistency): vk_negotiation
         // below is declared with an initializer, so without an explicit scope

@@ -14,6 +14,9 @@
 #ifdef ENABLE_VULKAN
 #include "video_core/renderer_vulkan/renderer_vulkan.h"
 #endif
+#ifdef ENABLE_D3D11
+#include "video_core/renderer_d3d11/renderer_d3d11.h"
+#endif
 #include "video_core/video_core.h"
 
 #ifdef ENABLE_SDL2
@@ -44,6 +47,10 @@ std::unique_ptr<RendererBase> CreateRenderer(Frontend::EmuWindow& emu_window,
 #ifdef ENABLE_OPENGL
     case Settings::GraphicsAPI::OpenGL:
         return std::make_unique<OpenGL::RendererOpenGL>(system, pica, emu_window, secondary_window);
+#endif
+#ifdef ENABLE_D3D11
+    case Settings::GraphicsAPI::Direct3D11:
+        return std::make_unique<D3D11::RendererD3D11>(system, pica, emu_window, secondary_window);
 #endif
     default:
         LOG_CRITICAL(Render,

@@ -197,6 +197,9 @@ private:
 #ifdef ENABLE_VULKAN
     void InitializeVulkan();
 #endif
+#ifdef ENABLE_D3D11
+    void InitializeD3D11();
+#endif
 #ifdef ENABLE_SOFTWARE_RENDERER
     void InitializeSoftware();
 #endif

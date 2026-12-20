@@ -65,6 +65,11 @@
              <string notr="true">Vulkan</string>
             </property>
            </item>
+           <item>
+            <property name="text">
+             <string notr="true">Direct3D 11</string>
+            </property>
+           </item>
           </widget>
          </item>
         </layout>

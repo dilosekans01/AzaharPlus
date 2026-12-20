@@ -48,6 +48,14 @@ ConfigureGraphics::ConfigureGraphics(QString gl_renderer, std::span<const QStrin
     ui->opengl_renderer_name_label->setText(gl_renderer);
 #endif
 
+#ifndef ENABLE_D3D11
+    const auto d3d11_item =
+        graphics_api_combo_model->item(static_cast<u32>(Settings::GraphicsAPI::Direct3D11));
+    if (d3d11_item) {
+        d3d11_item->setFlags(d3d11_item->flags() & ~Qt::ItemIsEnabled);
+    }
+#endif
+
 #ifndef ENABLE_VULKAN
     const auto vulkan_item =
         graphics_api_combo_model->item(static_cast<u32>(Settings::GraphicsAPI::Vulkan));

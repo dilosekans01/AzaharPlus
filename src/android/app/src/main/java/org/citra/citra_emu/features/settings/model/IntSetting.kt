@@ -136,7 +136,8 @@ enum class IntSetting(
 enum class GraphicsAPI(val int: Int) {
     SOFTWARE(0),
     OPENGL(1),
-    VULKAN(2)
+    VULKAN(2),
+    DIRECT3D11(3)
 }
 
 enum class TextureFilter(val int: Int) {

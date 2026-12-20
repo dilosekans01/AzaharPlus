@@ -387,6 +387,20 @@ public:
 };
 #endif
 
+#ifdef ENABLE_D3D11
+class D3D11RenderWidget : public RenderWidget {
+public:
+    explicit D3D11RenderWidget(GRenderWindow* parent) : RenderWidget(parent) {
+        setAttribute(Qt::WA_NativeWindow);
+        setAttribute(Qt::WA_PaintOnScreen);
+    }
+
+    QPaintEngine* paintEngine() const override {
+        return nullptr;
+    }
+};
+#endif
+
 #ifdef ENABLE_SOFTWARE_RENDERER
 struct SoftwareRenderWidget : public RenderWidget {
     explicit SoftwareRenderWidget(GRenderWindow* parent, Core::System& system_)
@@ -722,6 +736,11 @@ bool GRenderWindow::InitRenderTarget() {
         InitializeVulkan();
         break;
 #endif
+#ifdef ENABLE_D3D11
+    case Settings::GraphicsAPI::Direct3D11:
+        InitializeD3D11();
+        break;
+#endif
     default:
         LOG_CRITICAL(Frontend,
                      "Unknown or unsupported graphics API {}, falling back to available default",
@@ -863,6 +882,15 @@ bool GRenderWindow::LoadOpenGL() {
 #ifdef ENABLE_VULKAN
 void GRenderWindow::InitializeVulkan() {
     auto child = new VulkanRenderWidget(this);
+    child_widget = child;
+    child_widget->windowHandle()->create();
+    main_context = std::make_unique<DummyContext>();
+}
+#endif
+
+#ifdef ENABLE_D3D11
+void GRenderWindow::InitializeD3D11() {
+    auto child = new D3D11RenderWidget(this);
     child_widget = child;
     child_widget->windowHandle()->create();
     main_context = std::make_unique<DummyContext>();

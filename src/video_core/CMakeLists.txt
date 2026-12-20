@@ -205,6 +205,27 @@ if (ENABLE_VULKAN)
     target_link_libraries(video_core PRIVATE vulkan-headers vma sirit SPIRV glslang)
 endif()
 
+if (ENABLE_D3D11)
+    target_sources(video_core PRIVATE
+        renderer_d3d11/d3d11_blit_helper.cpp
+        renderer_d3d11/d3d11_blit_helper.h
+        renderer_d3d11/d3d11_device.cpp
+        renderer_d3d11/d3d11_device.h
+        renderer_d3d11/d3d11_rasterizer.cpp
+        renderer_d3d11/d3d11_rasterizer.h
+        renderer_d3d11/d3d11_shader_manager.cpp
+        renderer_d3d11/d3d11_shader_manager.h
+        renderer_d3d11/d3d11_shader_util.cpp
+        renderer_d3d11/d3d11_shader_util.h
+        renderer_d3d11/d3d11_texture_runtime.cpp
+        renderer_d3d11/d3d11_texture_runtime.h
+        renderer_d3d11/pica_to_d3d11.h
+        renderer_d3d11/renderer_d3d11.cpp
+        renderer_d3d11/renderer_d3d11.h
+    )
+    target_link_libraries(video_core PRIVATE d3d11 dxgi d3dcompiler spirv-cross glslang SPIRV)
+endif()
+
 if(ENABLE_SDL2)
     target_link_libraries(video_core PRIVATE SDL2::SDL2)
 endif()
