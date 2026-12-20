@@ -498,8 +498,9 @@ bool RasterizerD3D11::BindPipelineState(ID3D11RenderTargetView* rtv, ID3D11Depth
     const bool stencil_test = om.stencil_test.enable && has_stencil;
     key.stencil_test = stencil_test ? 1 : 0;
     key.stencil_func = static_cast<u32>(om.stencil_test.func.Value());
-    key.stencil_write_mask =
-        (fb.allow_depth_stencil_write != 0) ? om.stencil_test.write_mask : 0;
+    key.stencil_write_mask = (fb.allow_depth_stencil_write != 0)
+                                 ? static_cast<u32>(om.stencil_test.write_mask)
+                                 : 0u;
     key.stencil_read_mask = om.stencil_test.input_mask;
     key.stencil_fail = static_cast<u32>(om.stencil_test.action_stencil_fail.Value());
     key.stencil_depth_fail = static_cast<u32>(om.stencil_test.action_depth_fail.Value());
