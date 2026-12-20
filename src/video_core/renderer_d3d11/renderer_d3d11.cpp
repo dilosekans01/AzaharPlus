@@ -284,8 +284,8 @@ void RendererD3D11::PrepareRendertarget() {
             framebuffer.active_fb == 0
                 ? (!right_eye ? framebuffer.address_left1 : framebuffer.address_right1)
                 : (!right_eye ? framebuffer.address_left2 : framebuffer.address_right2);
-        const int bpp = Pica::BytesPerPixel(framebuffer.color_format);
-        const u32 pixel_stride = framebuffer.stride / std::max(bpp, 1);
+        const u32 bpp = Pica::BytesPerPixel(framebuffer.color_format);
+        const u32 pixel_stride = framebuffer.stride / std::max<u32>(bpp, 1);
 
         ScreenInfo info{};
         if (rasterizer->AllocateScreenSurface(framebuffer, framebuffer_addr, pixel_stride, info)) {
@@ -454,8 +454,8 @@ void RendererD3D11::DrawScreens(const Layout::FramebufferLayout& layout,
     BindPresentState();
 
     const bool swap_eyes = Settings::values.swap_eyes_3d.GetValue();
-    const int left_eye = swap_eyes ? 1 : 0;
-    const int right_eye = swap_eyes ? 0 : 1;
+    const std::size_t left_eye = swap_eyes ? 1 : 0;
+    const std::size_t right_eye = swap_eyes ? 0 : 1;
     const bool swap_screens = Settings::values.swap_screen.GetValue();
     const float top_layer_opacity = swap_screens ? layout.top_opacity : 1.0f;
     const float bottom_layer_opacity = swap_screens ? 1.0f : layout.bottom_opacity;
@@ -472,7 +472,8 @@ void RendererD3D11::DrawScreens(const Layout::FramebufferLayout& layout,
 
         switch (layout.render_3d_mode) {
         case Settings::StereoRenderOption::Off: {
-            const int eye = static_cast<int>(Settings::values.mono_render_option.GetValue());
+            const std::size_t eye =
+                static_cast<std::size_t>(Settings::values.mono_render_option.GetValue());
             const auto& info = screen_infos[eye];
             DrawScreenQuad(layout, r.left, r.top, r.GetWidth(), r.GetHeight(), info,
                            screen_fill_enabled[eye], screen_fill_colors[eye], 0, layer_opacity,
@@ -483,7 +484,8 @@ void RendererD3D11::DrawScreens(const Layout::FramebufferLayout& layout,
             DrawScreenQuad(layout, static_cast<u32>(x / 2), r.top, static_cast<u32>(w / 2),
                            r.GetHeight(), l_info, l_fill, screen_fill_colors[left_eye], 0,
                            layer_opacity, false, &l_info);
-            DrawScreenQuad(layout, static_cast<u32>(x / 2 + layout.width / 2), r.top,
+            DrawScreenQuad(layout,
+                           static_cast<u32>(x / 2 + static_cast<float>(layout.width) / 2.0f), r.top,
                            static_cast<u32>(w / 2), r.GetHeight(), r_info, r_fill,
                            screen_fill_colors[right_eye], 0, layer_opacity, true, &r_info);
             break;

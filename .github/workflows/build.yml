@@ -2,7 +2,7 @@ name: Windows Release
 
 on:
   push:
-    branches: [AzaharPlus]
+    branches: [AzaharPlus, freebuff/21753bd7fe1e458812042add]
     tags: ["*"]
   workflow_dispatch:
     inputs:
@@ -65,7 +65,7 @@ jobs:
             TAG="$GITHUB_REF_NAME"
           elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             TAG="$INPUT_TAG"
-          elif [ "$GITHUB_REF" = "refs/heads/AzaharPlus" ]; then
+          else
             TAG="dx11-preview"
           fi
           if [ -z "$TAG" ] || ! printf '%s' "$TAG" | grep -Eq '^[A-Za-z0-9._-]+$'; then
@@ -79,7 +79,17 @@ jobs:
           ptime D:/a/_temp/nsis-setup.exe /S
         shell: pwsh
       - name: Build
-        run: bash .ci/windows.sh
+        run: |
+          set -o pipefail
+          bash .ci/windows.sh 2>&1 | tee build.log
+      - name: Show build errors
+        if: failure()
+        run: |
+          if [ -f build.log ]; then
+            { grep -n -i -E 'error|fatal|failed|cannot|not found' build.log | tail -n 25; tail -n 10 build.log; } | while IFS= read -r line; do
+              echo "::error title=Build log::${line//%/%25}"
+            done
+          fi
       - name: Generate installer
         env:
           PRODUCT_VARIANT: msvc
@@ -100,6 +110,7 @@ jobs:
 
   release:
     needs: windows
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref_type == 'tag' || github.ref == 'refs/heads/AzaharPlus')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
