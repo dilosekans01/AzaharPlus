@@ -15,6 +15,7 @@
 #include "video_core/pica/pica_core.h"
 #include "video_core/pica/regs_internal.h"
 #include "video_core/rasterizer_cache/pixel_format.h"
+#include "video_core/rasterizer_cache/rasterizer_cache.h"
 #include "video_core/renderer_base.h"
 #include "video_core/renderer_d3d11/d3d11_device.h"
 #include "video_core/renderer_d3d11/d3d11_rasterizer.h"
@@ -741,3 +742,7 @@ void RasterizerD3D11::DrawTriangles() {
 }
 
 } // namespace D3D11
+
+namespace VideoCore {
+template class RasterizerCache<D3D11::Traits>;
+} // namespace VideoCore
