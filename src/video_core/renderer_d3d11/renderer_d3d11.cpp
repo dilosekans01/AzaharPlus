@@ -485,7 +485,7 @@ void RendererD3D11::DrawScreens(const Layout::FramebufferLayout& layout,
                            r.GetHeight(), l_info, l_fill, screen_fill_colors[left_eye], 0,
                            layer_opacity, false, &l_info);
             DrawScreenQuad(layout,
-                           static_cast<u32>(x / 2 + static_cast<float>(layout.width) / 2.0f), r.top,
+                           static_cast<u32>(x / 2 + static_cast<float>(layout.width / 2)), r.top,
                            static_cast<u32>(w / 2), r.GetHeight(), r_info, r_fill,
                            screen_fill_colors[right_eye], 0, layer_opacity, true, &r_info);
             break;
