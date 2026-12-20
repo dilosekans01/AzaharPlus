@@ -66,6 +66,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Expand-Archive -Path "$env:RUNNER_TEMP\ffmpeg.zip" -DestinationPath "$env:RUNNER_TEMP\ffmpeg" -Force
           $root = Get-ChildItem "$env:RUNNER_TEMP\ffmpeg" -Directory | Select-Object -First 1
+          if (Test-Path "C:\ffmpeg") { Remove-Item -Recurse -Force "C:\ffmpeg" }
           Move-Item $root.FullName "C:\ffmpeg"
           Add-Content -Path $env:GITHUB_PATH -Value "C:\ffmpeg\bin"
       - name: Resolve release tag
@@ -93,6 +94,34 @@ jobs:
         shell: pwsh
       - name: Build
         run: bash .ci/windows.sh
+      - name: Verify bundled DLLs
+        shell: pwsh
+        run: |
+          $bundle = "build/bundle"
+          $missing = [System.Collections.Generic.List[string]]::new()
+          $files = Get-ChildItem -Path $bundle -File | Where-Object { $_.Extension -in ".exe", ".dll" }
+          foreach ($file in $files) {
+            $deps = & dumpbin -dependents $file.FullName
+            if ($LASTEXITCODE -ne 0) {
+              throw "dumpbin failed for $($file.Name)"
+            }
+            foreach ($line in $deps) {
+              if ($line -match '^\s+([A-Za-z0-9._+-]+\.dll)\s*$') {
+                $dll = $Matches[1]
+                if ($dll -like "api-ms-win-*" -or $dll -like "ext-ms-*") { continue }
+                $inBundle = Test-Path (Join-Path $bundle $dll)
+                $inSystem = Test-Path (Join-Path "$env:SystemRoot\System32" $dll)
+                $requiredInBundle = $dll -like "msvcp140*" -or $dll -like "vcruntime140*"
+                if (-not $inBundle -and ($requiredInBundle -or -not $inSystem)) {
+                  $missing.Add("$($file.Name) needs $dll")
+                }
+              }
+            }
+          }
+          if ($missing.Count -gt 0) {
+            foreach ($entry in $missing) { Write-Host "::error::Missing runtime DLL: $entry" }
+            exit 1
+          }
       - name: Generate installer
         env:
           PRODUCT_VARIANT: msvc
