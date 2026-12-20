@@ -2,7 +2,7 @@ name: Windows Release
 
 on:
   push:
-    branches: [AzaharPlus, freebuff/21753bd7fe1e458812042add]
+    branches: [AzaharPlus]
     tags: ["*"]
   workflow_dispatch:
     inputs:
@@ -79,7 +79,7 @@ jobs:
             TAG="$GITHUB_REF_NAME"
           elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             TAG="$INPUT_TAG"
-          elif [ "$GITHUB_REF" = "refs/heads/AzaharPlus" ] || [ "$GITHUB_REF" = "refs/heads/freebuff/21753bd7fe1e458812042add" ]; then
+          elif [ "$GITHUB_REF" = "refs/heads/AzaharPlus" ]; then
             TAG="dx11-preview"
           fi
           if [ -z "$TAG" ] || ! printf '%s' "$TAG" | grep -Eq '^[A-Za-z0-9._-]+$'; then
@@ -122,13 +122,6 @@ jobs:
             foreach ($entry in $missing) { Write-Host "::error::Missing runtime DLL: $entry" }
             exit 1
           }
-      - name: Show bundle contents (test)
-        run: |
-          cd build/bundle
-          echo "::notice title=CMake prefix::$(grep '^CMAKE_PREFIX_PATH' ../CMakeCache.txt)"
-          echo "::notice title=FFmpeg DLLs::$(ls -l avcodec-61.dll avfilter-10.dll avformat-61.dll avutil-59.dll postproc-58.dll swresample-5.dll swscale-8.dll | awk '{print $5, $9}' | tr '\n' ';')"
-          echo "::notice title=CRT DLLs::$(ls -l msvcp140.dll msvcp140_1.dll msvcp140_2.dll msvcp140_atomic_wait.dll vcruntime140.dll vcruntime140_1.dll | awk '{print $5, $9}' | tr '\n' ';')"
-          echo "::notice title=Top-level files::$(ls -1 *.exe *.dll | wc -l)"
       - name: Generate installer
         env:
           PRODUCT_VARIANT: msvc
