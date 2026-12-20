@@ -188,7 +188,9 @@ ComPtr<ID3DBlob> CompileGLSL(std::string_view code, ShaderStage stage, bool flip
     const EShMessages messages =
         static_cast<EShMessages>(EShMsgDefault | EShMsgSpvRules | EShMsgVulkanRules);
 
-    const std::string_view preamble = "#version 450\n#define VULKAN 1\n";
+    // glslang defines VULKAN itself for Vulkan GLSL (EShMsgVulkanRules). Defining it again
+    // here makes every parse fail with "Macro redefined".
+    const std::string_view preamble = "#version 450\n";
     std::string full_source;
     full_source.reserve(preamble.size() + code.size());
     full_source.append(preamble);
