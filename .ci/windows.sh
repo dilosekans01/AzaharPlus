@@ -1,10 +1,11 @@
-#!/bin/sh -ex
+#!/usr/bin/env bash
+set -ex
 
-mkdir build
+mkdir -p build
 cd build
 
-if [ "$GITHUB_REF_TYPE" == "tag" ]; then
-	export EXTRA_CMAKE_FLAGS=(-DENABLE_QT_UPDATE_CHECKER=ON)
+if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+    export EXTRA_CMAKE_FLAGS=(-DENABLE_QT_UPDATE_CHECKER=ON)
 fi
 
 cmake .. -G Ninja \
@@ -13,10 +14,13 @@ cmake .. -G Ninja \
     -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
     -DENABLE_QT_TRANSLATION=ON \
     -DUSE_DISCORD_PRESENCE=ON \
-	"${EXTRA_CMAKE_FLAGS[@]}"
+    "${EXTRA_CMAKE_FLAGS[@]}"
 ninja
 ninja bundle
-strip -s bundle/*.exe
+
+if command -v strip >/dev/null 2>&1; then
+    strip -s bundle/*.exe
+fi
 
 ccache -s -v
 
