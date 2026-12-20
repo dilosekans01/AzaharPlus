@@ -99,8 +99,8 @@ jobs:
         if: failure()
         run: |
           if [ -f build.log ]; then
-            msg=$(tail -n 30 build.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}')
-            echo "::error title=Build log tail::$msg"
+            msg=$(grep -n -E 'error [A-Z]+[0-9]+|FAILED:|CMake Error|error LNK|note: see declaration' build.log | tail -n 12 | cut -c1-350 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}')
+            echo "::error title=Build errors::$msg"
           fi
       - name: Generate installer
         env:
