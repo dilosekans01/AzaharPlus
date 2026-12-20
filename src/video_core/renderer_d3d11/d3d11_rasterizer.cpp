@@ -488,6 +488,12 @@ bool RasterizerD3D11::BindPipelineState(ID3D11RenderTargetView* rtv, ID3D11Depth
             write_mask |= D3D11_COLOR_WRITE_ENABLE_ALPHA;
         }
     }
+    if (!om.alphablend_enable && om.logic_op == Pica::FramebufferRegs::LogicOp::NoOp) {
+        // Direct3D 11 has no logic-op stage. The fragment shader emulates the PICA logic op,
+        // and NoOp leaves the shader color untouched, so disable color writes to keep the
+        // destination color while still allowing depth and stencil writes.
+        write_mask = 0;
+    }
     key.write_mask = write_mask;
     const bool depth_test = om.depth_test_enable == 1;
     const bool depth_write = fb.allow_depth_stencil_write != 0 && om.depth_write_enable != 0;

@@ -24,6 +24,17 @@ using Pica::Shader::FSConfig;
 namespace {
 
 constexpr char kFallbackFS[] = R"(
+struct LightSrc {
+    float3 specular_0;
+    float3 specular_1;
+    float3 diffuse;
+    float3 ambient;
+    float3 position;
+    float3 spot_direction;
+    float dist_atten_bias;
+    float dist_atten_scale;
+};
+
 cbuffer fs_data : register(b2) {
     int framebuffer_scale;
     int alphatest_ref;
@@ -49,7 +60,7 @@ cbuffer fs_data : register(b2) {
     float2 proctex_noise_a;
     float2 proctex_noise_p;
     float3 lighting_global_ambient;
-    float4 light_src[8][3];
+    LightSrc light_src[8];
     float4 const_color[6];
     float4 tev_combiner_buffer_color;
     float3 tex_lod_bias;
@@ -62,9 +73,11 @@ struct FSOut {
     float depth : SV_Depth;
 };
 
-FSOut main(float4 pos : SV_Position, float4 color : TEXCOORD0, float2 t0 : TEXCOORD1,
-           float2 t1 : TEXCOORD2, float2 t2 : TEXCOORD3, float tcw : TEXCOORD4,
-           float4 nq : TEXCOORD5, float3 view : TEXCOORD6) {
+// The vertex shader declares its outputs at locations 1..7 (location 0 is the input position),
+// so the pixel shader inputs must use TEXCOORD1..7 as well.
+FSOut main(float4 pos : SV_Position, float4 color : TEXCOORD1, float2 t0 : TEXCOORD2,
+           float2 t1 : TEXCOORD3, float2 t2 : TEXCOORD4, float tcw : TEXCOORD5,
+           float4 nq : TEXCOORD6, float3 view : TEXCOORD7) {
     FSOut o;
     o.color = color;
     o.depth = depth_offset + depth_scale * (-pos.z);
