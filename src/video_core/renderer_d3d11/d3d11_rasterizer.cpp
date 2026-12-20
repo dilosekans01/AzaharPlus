@@ -15,6 +15,7 @@
 #include "video_core/pica/pica_core.h"
 #include "video_core/pica/regs_internal.h"
 #include "video_core/rasterizer_cache/pixel_format.h"
+#include "video_core/rasterizer_cache/rasterizer_cache.h"
 #include "video_core/renderer_base.h"
 #include "video_core/renderer_d3d11/d3d11_device.h"
 #include "video_core/renderer_d3d11/d3d11_rasterizer.h"
@@ -498,8 +499,9 @@ bool RasterizerD3D11::BindPipelineState(ID3D11RenderTargetView* rtv, ID3D11Depth
     const bool stencil_test = om.stencil_test.enable && has_stencil;
     key.stencil_test = stencil_test ? 1 : 0;
     key.stencil_func = static_cast<u32>(om.stencil_test.func.Value());
-    key.stencil_write_mask =
-        (fb.allow_depth_stencil_write != 0) ? om.stencil_test.write_mask : 0;
+    key.stencil_write_mask = (fb.allow_depth_stencil_write != 0)
+                                 ? static_cast<u32>(om.stencil_test.write_mask)
+                                 : 0u;
     key.stencil_read_mask = om.stencil_test.input_mask;
     key.stencil_fail = static_cast<u32>(om.stencil_test.action_stencil_fail.Value());
     key.stencil_depth_fail = static_cast<u32>(om.stencil_test.action_depth_fail.Value());
@@ -740,3 +742,7 @@ void RasterizerD3D11::DrawTriangles() {
 }
 
 } // namespace D3D11
+
+namespace VideoCore {
+template class RasterizerCache<D3D11::Traits>;
+} // namespace VideoCore
