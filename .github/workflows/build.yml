@@ -2,7 +2,7 @@ name: Windows Release
 
 on:
   push:
-    branches: [AzaharPlus, freebuff/21753bd7fe1e458812042add]
+    branches: [AzaharPlus]
     tags: ["*"]
   workflow_dispatch:
     inputs:
@@ -79,7 +79,7 @@ jobs:
             TAG="$GITHUB_REF_NAME"
           elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             TAG="$INPUT_TAG"
-          elif [ "$GITHUB_REF" = "refs/heads/AzaharPlus" ] || [ "$GITHUB_REF" = "refs/heads/freebuff/21753bd7fe1e458812042add" ]; then
+          elif [ "$GITHUB_REF" = "refs/heads/AzaharPlus" ]; then
             TAG="dx11-preview"
           fi
           if [ -z "$TAG" ] || ! printf '%s' "$TAG" | grep -Eq '^[A-Za-z0-9._-]+$'; then
@@ -94,16 +94,6 @@ jobs:
         shell: pwsh
       - name: Build
         run: bash .ci/windows.sh
-      - name: Verify Direct3D 11 shader preamble (test)
-        run: |
-          echo "::notice title=Build commit::$(git rev-parse HEAD)"
-          echo "::notice title=azahar.exe::$(stat -c '%s bytes' build/bundle/azahar.exe)"
-          echo "::notice title=azahar.exe sha256::$(sha256sum build/bundle/azahar.exe | cut -d' ' -f1)"
-          if grep -aqF '#define VULKAN 1' build/bundle/azahar.exe; then
-            echo "::error::Old Direct3D 11 shader preamble is still present in azahar.exe"
-            exit 1
-          fi
-          echo "::notice title=Direct3D 11 preamble::old '#define VULKAN 1' preamble is absent"
       - name: Verify bundled DLLs
         shell: pwsh
         run: |
