@@ -143,18 +143,9 @@ private:
     ComPtr<ID3D11ShaderResourceView> lut_lf_srv;
     ComPtr<ID3D11ShaderResourceView> lut_rg_srv;
     ComPtr<ID3D11ShaderResourceView> lut_rgba_srv;
-    ComPtr<ID3D11ShaderResourceView> null_srv_2d;
-    ComPtr<ID3D11ShaderResourceView> null_srv_cube;
     ComPtr<ID3D11SamplerState> null_sampler;
 
     std::unordered_map<RenderStateKey, PipelineObjects, RenderStateKeyHash> state_cache;
-    RenderStateKey current_key{};
-    PipelineObjects* current_state{};
-    ID3D11PixelShader* current_ps{};
-    bool state_valid{};
-    bool lut_lf_valid{};
-    bool lut_rgba_valid{};
-    u32 vertex_buffer_capacity{};
     std::array<ComPtr<ID3D11ShaderResourceView>, 16> bound_srvs;
     std::array<ComPtr<ID3D11SamplerState>, 16> bound_samplers;
 };

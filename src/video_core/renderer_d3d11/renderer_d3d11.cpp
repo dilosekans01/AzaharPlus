@@ -463,9 +463,7 @@ void RendererD3D11::DrawScreens(const Layout::FramebufferLayout& layout,
     const auto draw_top = [&](const Common::Rectangle<u32>& rect, bool is_additional) {
         const auto r = NormalizeRect(rect);
         const float x = static_cast<float>(r.left);
-        const float y = static_cast<float>(r.top);
         const float w = static_cast<float>(r.GetWidth());
-        const float h = static_cast<float>(r.GetHeight());
         const float layer_opacity = is_additional ? 1.0f : top_layer_opacity;
         const auto& l_info = screen_infos[left_eye];
         const auto& r_info = screen_infos[right_eye];
